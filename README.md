@@ -1,6 +1,6 @@
 # HLND2T-DiligentGraphics
 
-GoldSrc-compatiable engine with [DiligentGraphics](https://github.com/DiligentGraphics/DiligentEngine) as RHI which completely overhaul the vanilla graphics pipeline.
+HLND2T DiligentGraphics is a GoldSrc-compatiable && SvEngine-compatiable project with DiligentEngine as RHI. The codebase re-implements classic engine workflows with a modern rendering stack and supports multiple graphics backends, including D3D11, D3D12, OpenGL, Vulkan, and WebGPU.
 
 Download: https://github.com/HLND2T/HLND2T-DiligentGraphics-Release-Candidate/releases
 
