@@ -1,5 +1,7 @@
 # Compatibility
 
+## Game, Mod, and Multiplayer Compatibility
+
 | Category | Item / Scenario | Compatibility | Notes |
 | ---- | ---- | ---- | ---- |
 | 32-bit HLND2T engine loading vanilla Steam 10210 client (`client.dll` / `client.so`) | Half-Life | ✅ OK | — |
@@ -24,6 +26,20 @@
 | Multiplayer (HLND2T Client → Vanilla Server) | HLND2T client → Vanilla Steam GoldSrc 10210 server | ✅ OK | Supported on both 32-bit and 64-bit clients |
 | Multiplayer (HLND2T Client → Vanilla Server) | HLND2T client → Vanilla Steam GoldSrc 8684 server | ✅ OK | Supported on both 32-bit and 64-bit clients |
 | Multiplayer (HLND2T Client → Vanilla Server) | HLND2T client → Vanilla Steam Sven Co-op 5.26 server | ✅ OK | Supported on both 32-bit and 64-bit clients |
-| Multiplayer (HLND2T Client → Vanilla Server) | HLND2T client → Legacy P47 protocol GoldSrc server | ❌ Unsupported | Not supported on either 32-bit or 64-bit clients |
+| Multiplayer (HLND2T Client → Vanilla Server) | HLND2T client → Legacy P47 protocol GoldSrc server | ❌ Unsupported | Not supported on either 32-bit and 64-bit clients |
 | MetaHookSv Compatibility | 32-bit HLND2T client | ⚠️ Theoretical | Supported in theory, but gamedata is not provided |
 | MetaHookSv Compatibility | 64-bit HLND2T client | ❌ Unsupported | MetaHookSv does not have 64-bit support |
+
+## Rendering Backend Compatibility Matrix (Inplace / IPC / Windows / Linux)
+
+- **Inplace (default):** The render backend runs inside the main game process. Windows (32-bit and 64-bit) and Linux 64-bit use Inplace mode by default; Linux 32-bit builds omit the Diligent backend due to the lack of 32-bit Linux DXC and cannot run Diligent graphics APIs in Inplace mode.
+- **IPC (`-render-ipc`):** The game client drives a separate 64-bit `GoldSrcRenderServer` process over IPC, supporting windowed mode and borderless desktop fullscreen (exclusive fullscreen is unsupported).
+
+| Rendering Backend / Launch Option | Windows Inplace | Windows IPC (`-render-ipc`) | Linux x64 Inplace | Linux x86 Inplace | Linux IPC (`-render-ipc`) | Notes |
+| ---- | ---- | ---- | ---- | ---- | ---- | ---- |
+| D3D12 (`-d3d12`) | ✅ OK (default) | ✅ OK | ❌ Unsupported | ❌ Unsupported | ❌ Unsupported | Windows only; supported on both 32-bit and 64-bit clients |
+| D3D11 (`-d3d11`) | ✅ OK | ✅ OK | ❌ Unsupported | ❌ Unsupported | ❌ Unsupported | Windows only; supported on both 32-bit and 64-bit clients |
+| Vulkan (`-vk`) | ✅ OK | ✅ OK | ✅ OK (default) | ❌ Unsupported | ✅ OK | Linux 64-bit Inplace supports X11 and Wayland; Linux 32-bit must use `-render-ipc -vk`; Linux IPC supports X11 only (no Wayland) |
+| OpenGL (`-gl`) | ✅ OK | ❌ Unsupported | ✅ OK | ❌ Unsupported | ❌ Unsupported | Inplace only (presents via GLX/X11 on Linux); rejected during IPC server handshake |
+| WebGPU (`-webgpu`) | ⚠️ Experimental | ❌ Unsupported | ❌ Unsupported | ❌ Unsupported | ❌ Unsupported | Built on Windows Inplace with basic shader validation only; not covered by full gameplay or image regression testing; unsupported on Linux and IPC |
+| Dummy (`--graphics-backend dummy`) | ✅ OK | ❌ Unsupported | ✅ OK | ✅ OK | ❌ Unsupported | Null backend that renders nothing and ignores graphics API options; IPC Dummy is only for windowless protocol tests |
