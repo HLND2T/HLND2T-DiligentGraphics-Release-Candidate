@@ -10,6 +10,10 @@ HLND2T DiligentGraphics 是一个以 DiligentEngine 作为 RHI、同时兼容 Go
 
 请参阅 [安装指南](docs/zh-CN/installation.md)。
 
+## 兼容性
+
+请参阅 [兼容性说明](docs/zh-CN/compatibility.md)。
+
 ## 支持的图形后端：
 
 * D3D12 ( 启动参数: `-d3d12` )

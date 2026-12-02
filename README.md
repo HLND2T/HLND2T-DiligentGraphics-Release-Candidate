@@ -10,6 +10,10 @@ Download: https://github.com/HLND2T/HLND2T-DiligentGraphics-Release-Candidate/re
 
 See [Installation Guide](docs/en/installation.md).
 
+## Compatibility
+
+See [Compatibility](docs/en/compatibility.md).
+
 ## Supported backends:
 
 * D3D12 ( launch parameter: `-d3d12` )
