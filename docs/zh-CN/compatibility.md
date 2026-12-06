@@ -30,6 +30,15 @@
 | MetaHookSv 兼容性 | 32 位 HLND2T 客户端 | ⚠️ 理论支持 | 理论上支持，但是不提供 gamedata |
 | MetaHookSv 兼容性 | 64 位 HLND2T 客户端 | ❌ 不支持 | MetaHookSv 没有 64 位支持 |
 
+## 服务端插件兼容性
+
+| 插件 | 32 位 HLND2T 服务端 | 64 位 HLND2T 服务端 | 说明 |
+| ---- | ---- | ---- | ---- |
+| `metamod-p` | ⚠️ 有限支持（未测试） | ❌ 不支持 | 32 位服务端有限支持（未测试）；64 位不支持 |
+| `metamod-r` | ❌ 不支持 | ❌ 不支持 | — |
+| AMX Mod X (`amxx`) | ❌ 不支持 | ❌ 不支持 | — |
+| `metamod-svencoop` | ✅ 官方支持 | ✅ 官方支持 | 32 位与 64 位服务端均官方支持 |
+
 ## 渲染后端兼容性矩阵（Inplace / IPC / Windows / Linux）
 
 - **Inplace（默认）**：渲染后端在游戏主进程内运行。Windows（32 位与 64 位）以及 Linux 64 位默认使用 Inplace 模式；Linux 32 位构建因缺少 32 位 DXC 不包含 Diligent 后端，无法以 Inplace 模式使用图形后端。

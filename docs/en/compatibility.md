@@ -30,6 +30,15 @@
 | MetaHookSv Compatibility | 32-bit HLND2T client | ⚠️ Theoretical | Supported in theory, but gamedata is not provided |
 | MetaHookSv Compatibility | 64-bit HLND2T client | ❌ Unsupported | MetaHookSv does not have 64-bit support |
 
+## Server Plugin Compatibility
+
+| Plugin | 32-bit HLND2T Server | 64-bit HLND2T Server | Notes |
+| ---- | ---- | ---- | ---- |
+| `metamod-p` | ⚠️ Limited (Untested) | ❌ Unsupported | Limited support on 32-bit servers (untested); unsupported on 64-bit |
+| `metamod-r` | ❌ Unsupported | ❌ Unsupported | — |
+| `AMX Mod X (amxx)` | ❌ Unsupported | ❌ Unsupported | — |
+| `metamod-svencoop` | ✅ Official Support | ✅ Official Support | Officially supported on both 32-bit and 64-bit servers |
+
 ## Rendering Backend Compatibility Matrix (Inplace / IPC / Windows / Linux)
 
 - **Inplace (default):** The render backend runs inside the main game process. Windows (32-bit and 64-bit) and Linux 64-bit use Inplace mode by default; Linux 32-bit builds omit the Diligent backend due to the lack of 32-bit Linux DXC and cannot run Diligent graphics APIs in Inplace mode.
