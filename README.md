@@ -6,6 +6,18 @@ HLND2T DiligentGraphics is a GoldSrc-compatiable && SvEngine-compatiable project
 
 Download: https://github.com/HLND2T/HLND2T-DiligentGraphics-Release-Candidate/releases
 
+## Key Features (vs. Vanilla Half-Life 25th Anniversary)
+
+* **Modern Multi-Backend RHI & Render IPC:** Powered by Diligent Engine (D3D12, D3D11, Vulkan, OpenGL 4.4, plus experimental WebGPU on Windows Inplace), supporting MSAA (`r_msaa`) and out-of-process 64-bit rendering via `-render-ipc` (allowing 32-bit clients on Windows and Linux to use 64-bit Vulkan / D3D11 / D3D12 renderers).
+* **Forward+ & Real-Time Path Tracing Pipelines:** Alongside the classic Legacy pipeline (`r_pipeline 0`), supports **Forward+ (`r_pipeline 1`)** and **RTXPT Path Tracing (`r_pipeline 2`)** (`r_pt_mode`: Reference / RealtimeRaw / RealtimeDenoised with NRD denoising) for converted glTF/GLB World Packages.
+* **Super Resolution, Ray Reconstruction & HDR Post-Processing:** Built-in **DLSS / DirectSR / FSR 1 (`r_sr`)**, DLAA (`r_sr_quality 0`), **DLSS Ray Reconstruction (`r_rr`)**, manual & GPU auto-exposure (`r_exposure`, `r_exposure_compensation`, `r_autoexposure`), Gaussian Bloom (`r_bloom`), and 6 Tone Mapping curves (`r_tonemap`: Linear, Reinhard, ModifiedReinhard, HejlBurgessDawson, HableUncharted2, ACESFitted).
+* **Studio Model Enhancements & First-Person Lower Body:** Supports external textures (`r_studio_external_textures`), cel-shading (`r_studio_celshade`), outlines (`r_studio_outline`), rim lighting (`r_studio_rimlight_*`), anisotropic hair specular/shadow (`r_studio_hair_*`), first-person lower body rendering (`r_drawlowerbody`), lazy/async model loading, translucent fog (`r_fog_trans`), and sprite lerping (`r_sprite_lerping`).
+* **Native 64-bit & Sven Co-op 5.26 Compatibility:** Native 64-bit and 32-bit builds for Windows and Linux (including native 64-bit Half-Life, Counter-Strike, Condition Zero, and Sven Co-op game modules), plus `-svencoop` / `-game svencoop` SvEngine compatibility mode (supports official Sven Co-op 5.26 client/server modules, cross-play, and seasonal events).
+* **ABI-Stable Plugin System & RmlUi Modern HUD:** Loads plugins via `plugins.vdf` using `GoldSrcExt` without brittle gamedata offsets, and ships with the **`RmlUICore`** HTML/CSS modern HUD plugin (powered by RmlUi + FreeType) covering core HUD elements and Sven Co-op modules.
+* **SDL3, IME Candidate Window & UTF-8 Improvements:** Upgraded to SDL3 (with `sdl2-compat` for legacy 32-bit mod DLLs), featuring built-in VGUI2 IME composition/candidate panels for CJK input and VGUI2-backed UTF-8 rendering in VGUI1.
+* **Asset Integrity Validation & Runtime Upgrades:** Pre-load structural validation for BSP, Studio MDL/IDSQ, and BMP assets (`UtilAssetsIntegrity`) to prevent malformed-asset crashes, `mimalloc` allocator support, `libcurl` HTTP FastDL, and Steamworks 1.65 integration (with `-nosteam` support).
+* **Engine Hardening:** Fixes numerous exploits, memory safety issues, and memory leaks in the vanilla codebase.
+
 ## Installation
 
 See [Installation Guide](docs/en/installation.md).
@@ -23,17 +35,6 @@ See [Compatibility](docs/en/compatibility.md).
 * Vulkan ( launch parameter: `-vk` )
 
 * OpenGL ( launch parameter: `-gl` )
-
-## Key Features (vs. Vanilla Half-Life 25th Anniversary)
-
-* **Modern Multi-Backend RHI & Render IPC:** Powered by Diligent Engine (D3D12, D3D11, Vulkan, OpenGL 4.4, plus experimental WebGPU on Windows Inplace), supporting MSAA (`r_msaa`) and out-of-process 64-bit rendering via `-render-ipc` (allowing 32-bit clients on Windows and Linux to use 64-bit Vulkan / D3D11 / D3D12 renderers).
-* **Forward+ & Real-Time Path Tracing Pipelines:** Alongside the classic Legacy pipeline (`r_pipeline 0`), supports **Forward+ (`r_pipeline 1`)** and **RTXPT Path Tracing (`r_pipeline 2`)** (`r_pt_mode`: Reference / RealtimeRaw / RealtimeDenoised with NRD denoising) for converted glTF/GLB World Packages.
-* **Super Resolution, Ray Reconstruction & HDR Post-Processing:** Built-in **DLSS / DirectSR / FSR 1 (`r_sr`)**, DLAA (`r_sr_quality 0`), **DLSS Ray Reconstruction (`r_rr`)**, manual & GPU auto-exposure (`r_exposure`, `r_exposure_compensation`, `r_autoexposure`), Gaussian Bloom (`r_bloom`), and 6 Tone Mapping curves (`r_tonemap`: Linear, Reinhard, ModifiedReinhard, HejlBurgessDawson, HableUncharted2, ACESFitted).
-* **Studio Model Enhancements & First-Person Lower Body:** Supports external textures (`r_studio_external_textures`), cel-shading (`r_studio_celshade`), outlines (`r_studio_outline`), rim lighting (`r_studio_rimlight_*`), anisotropic hair specular/shadow (`r_studio_hair_*`), first-person lower body rendering (`r_drawlowerbody`), lazy/async model loading, translucent fog (`r_fog_trans`), and sprite lerping (`r_sprite_lerping`).
-* **Native 64-bit & Sven Co-op 5.26 Compatibility:** Native 64-bit and 32-bit builds for Windows and Linux (including native 64-bit Half-Life, Counter-Strike, Condition Zero, and Sven Co-op game modules), plus `-svencoop` / `-game svencoop` SvEngine compatibility mode (supports official Sven Co-op 5.26 client/server modules, cross-play, and seasonal events).
-* **ABI-Stable Plugin System & RmlUi Modern HUD:** Loads plugins via `plugins.vdf` using `GoldSrcExt` without brittle gamedata offsets, and ships with the **`RmlUICore`** HTML/CSS modern HUD plugin (powered by RmlUi + FreeType) covering core HUD elements and Sven Co-op modules.
-* **SDL3, IME Candidate Window & UTF-8 Improvements:** Upgraded to SDL3 (with `sdl2-compat` for legacy 32-bit mod DLLs), featuring built-in VGUI2 IME composition/candidate panels for CJK input and VGUI2-backed UTF-8 rendering in VGUI1.
-* **Asset Integrity Validation & Runtime Upgrades:** Pre-load structural validation for BSP, Studio MDL/IDSQ, and BMP assets (`UtilAssetsIntegrity`) to prevent malformed-asset crashes, `mimalloc` allocator support, `libcurl` HTTP FastDL, and Steamworks 1.65 integration (with `-nosteam` support).
 
 ## Screenshots
 
