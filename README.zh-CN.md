@@ -6,6 +6,18 @@ HLND2T DiligentGraphics 是一个以 DiligentEngine 作为 RHI、同时兼容 Go
 
 下载地址：https://github.com/HLND2T/HLND2T-DiligentGraphics-Release-Candidate/releases
 
+## 支持的游戏
+
+* Half-Life
+* Counter-Strike
+* Counter-Strike: Condition Zero
+* Sven Co-op
+
+## 支持的操作系统
+
+* Windows
+* Linux
+
 ## 独有特性（对比原版 Half-Life 25 周年版）
 
 * **现代多图形后端与跨进程 Render IPC：** 基于 Diligent Engine 重构渲染层，支持 D3D12、D3D11、Vulkan、OpenGL 4.4（及 Windows Inplace 实验性 WebGPU），支持 MSAA（`r_msaa`），并支持通过 `-render-ipc` 驱动独立 64 位渲染进程（让 Windows/Linux 32 位客户端也能使用 64 位 Vulkan / D3D11 / D3D12 渲染）。
