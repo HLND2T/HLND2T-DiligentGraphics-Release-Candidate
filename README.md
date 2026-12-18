@@ -18,6 +18,16 @@ Download: https://github.com/HLND2T/HLND2T-DiligentGraphics-Release-Candidate/re
 * Windows
 * Linux
 
+## Supported backends:
+
+* D3D12 ( launch parameter: `-d3d12` )
+
+* D3D11 ( launch parameter: `-d3d11` )
+
+* Vulkan ( launch parameter: `-vk` )
+
+* OpenGL ( launch parameter: `-gl` )
+
 ## Key Features (vs. Vanilla Half-Life 25th Anniversary)
 
 * **Modern Multi-Backend RHI & Render IPC:** Powered by Diligent Engine (D3D12, D3D11, Vulkan, OpenGL 4.4, plus experimental WebGPU on Windows Inplace), supporting MSAA (`r_msaa`) and out-of-process 64-bit rendering via `-render-ipc` (allowing 32-bit clients on Windows and Linux to use 64-bit Vulkan / D3D11 / D3D12 renderers).
@@ -37,16 +47,6 @@ See [Installation Guide](docs/en/installation.md).
 ## Compatibility
 
 See [Compatibility](docs/en/compatibility.md).
-
-## Supported backends:
-
-* D3D12 ( launch parameter: `-d3d12` )
-
-* D3D11 ( launch parameter: `-d3d11` )
-
-* Vulkan ( launch parameter: `-vk` )
-
-* OpenGL ( launch parameter: `-gl` )
 
 ## Screenshots
 

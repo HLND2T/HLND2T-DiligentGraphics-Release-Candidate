@@ -18,6 +18,16 @@ HLND2T DiligentGraphics 是一个以 DiligentEngine 作为 RHI、同时兼容 Go
 * Windows
 * Linux
 
+## 支持的图形后端：
+
+* D3D12 ( 启动参数: `-d3d12` )
+
+* D3D11 ( 启动参数: `-d3d11` )
+
+* Vulkan ( 启动参数: `-vk` )
+
+* OpenGL ( 启动参数: `-gl` )
+
 ## 独有特性（对比原版 Half-Life 25 周年版）
 
 * **现代多图形后端与跨进程 Render IPC：** 基于 Diligent Engine 重构渲染层，支持 D3D12、D3D11、Vulkan、OpenGL 4.4（及 Windows Inplace 实验性 WebGPU），支持 MSAA（`r_msaa`），并支持通过 `-render-ipc` 驱动独立 64 位渲染进程（让 Windows/Linux 32 位客户端也能使用 64 位 Vulkan / D3D11 / D3D12 渲染）。
@@ -37,16 +47,6 @@ HLND2T DiligentGraphics 是一个以 DiligentEngine 作为 RHI、同时兼容 Go
 ## 兼容性
 
 请参阅 [兼容性说明](docs/zh-CN/compatibility.md)。
-
-## 支持的图形后端：
-
-* D3D12 ( 启动参数: `-d3d12` )
-
-* D3D11 ( 启动参数: `-d3d11` )
-
-* Vulkan ( 启动参数: `-vk` )
-
-* OpenGL ( 启动参数: `-gl` )
 
 ## 截图
 
