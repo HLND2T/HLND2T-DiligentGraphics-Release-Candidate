@@ -58,9 +58,11 @@ cp <steamclient.so 的所在位置> ~/.steam/sdk64/steamclient.so
 
 TinySteamClient 的 `steamclient.so` 同样放进这个位置即可，不需要另外的安装步骤。
 
-### 不需要 Steam
+### 方式三：免 Steam 启动
 
 启动参数加上 `-nosteam`，服务器就不会加载 steamclient。
+
+* 你将无法加入正版验证的服务器
 
 ## 4. 启动
 

@@ -58,9 +58,11 @@ For a 32-bit server use `sdk32` instead of `sdk64`. If Steam is installed on the
 
 TinySteamClient's `steamclient.so` goes to the same location; no extra installation step is needed.
 
-### No Steam required
+### Option 3: No Steam
 
 Add `-nosteam` to the launch parameters and the server will not load steamclient.
+
+* You will not be able to join server with Steam verification enabled.
 
 ## 4. Launch
 
