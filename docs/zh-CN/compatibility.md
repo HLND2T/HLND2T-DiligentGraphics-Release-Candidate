@@ -27,6 +27,7 @@
 | 联机互通（HLND2T 客户端 → 原版服务端） | HLND2T 客户端 → Steam 原版 GoldSrc 8684 服务端 | ✅ OK | 无论 32 位还是 64 位客户端均支持 |
 | 联机互通（HLND2T 客户端 → 原版服务端） | HLND2T 客户端 → Steam 原版 Sven Co-op 5.26 服务端 | ✅ OK | 无论 32 位还是 64 位客户端均支持 |
 | 联机互通（HLND2T 客户端 → 原版服务端） | HLND2T 客户端 → 旧版 P47 协议 GoldSrc 服务端 | ❌ 不支持 | 无论 32 位还是 64 位客户端均不支持 |
+| 联机互通（HLND2T 客户端 → ReHLDS 服务端） | HLND2T 客户端 → ReHLDS 服务端 | ✅ OK | — |
 | MetaHookSv 兼容性 | 32 位 HLND2T 客户端 | ⚠️ 理论支持 | 理论上支持，但是不提供 gamedata |
 | MetaHookSv 兼容性 | 64 位 HLND2T 客户端 | ❌ 不支持 | MetaHookSv 没有 64 位支持 |
 

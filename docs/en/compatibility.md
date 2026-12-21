@@ -27,6 +27,7 @@
 | Multiplayer (HLND2T Client → Vanilla Server) | HLND2T client → Vanilla Steam GoldSrc 8684 server | ✅ OK | Supported on both 32-bit and 64-bit clients |
 | Multiplayer (HLND2T Client → Vanilla Server) | HLND2T client → Vanilla Steam Sven Co-op 5.26 server | ✅ OK | Supported on both 32-bit and 64-bit clients |
 | Multiplayer (HLND2T Client → Vanilla Server) | HLND2T client → Legacy P47 protocol GoldSrc server | ❌ Unsupported | Not supported on either 32-bit and 64-bit clients |
+| Multiplayer (HLND2T Client → ReHLDS Server) | HLND2T client → ReHLDS server | ✅ OK | — |
 | MetaHookSv Compatibility | 32-bit HLND2T client | ⚠️ Theoretical | Supported in theory, but gamedata is not provided |
 | MetaHookSv Compatibility | 64-bit HLND2T client | ❌ Unsupported | MetaHookSv does not have 64-bit support |
 
