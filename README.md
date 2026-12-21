@@ -38,6 +38,7 @@ Download: https://github.com/HLND2T/HLND2T-DiligentGraphics-Release-Candidate/re
 * **ABI-Stable Plugin System & RmlUi Modern HUD:** Loads plugins via `plugins.vdf` using `GoldSrcExt` without brittle gamedata offsets, and ships with the **`RmlUICore`** HTML/CSS modern HUD plugin (powered by RmlUi + FreeType) covering core HUD elements and Sven Co-op modules.
 * **SDL3, IME Candidate Window & UTF-8 Improvements:** Upgraded to SDL3 (with `sdl2-compat` for legacy 32-bit mod DLLs), featuring built-in VGUI2 IME composition/candidate panels for CJK input and VGUI2-backed UTF-8 rendering in VGUI1.
 * **Asset Integrity Validation & Runtime Upgrades:** Pre-load structural validation for BSP, Studio MDL/IDSQ, and BMP assets (`UtilAssetsIntegrity`) to prevent malformed-asset crashes, `mimalloc` allocator support, `libcurl` HTTP FastDL, and Steamworks 1.65 integration (with `-nosteam` support).
+* **SteamNetworkingSockets Transport:** Optional SteamNetworkingSockets transport for Steam-enabled dedicated and listen servers, enabled via the independent `sv_sns_port` port (disabled by default) and automatically falling back to UDP when SNS is unavailable or versions are incompatible; supports reliable/unreliable game channels, separate game and file lanes with BZip2/Zstd compression, and Protobuf game messages.
 * **Engine Hardening:** Fixes numerous exploits, memory safety issues, and memory leaks in the vanilla codebase.
 
 ## Installation
