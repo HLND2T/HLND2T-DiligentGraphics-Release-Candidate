@@ -18,7 +18,6 @@
 | 32 位 HLND2T 引擎加载 Steam 原版 10210 服务端 (`server.dll` / `server.so`) | Day of Defeat | ✅ OK | — |
 | 32 位 HLND2T 引擎加载 Steam 原版 10210 服务端 (`server.dll` / `server.so`) | Sven Co-op | ✅ OK | — |
 | 32 位 HLND2T 引擎加载 Steam 原版 10210 服务端 (`server.dll` / `server.so`) | 其他 Mod | ❓ 未知 | 兼容性未知，但是理论上应该都支持 |
-| 64 位 HLND2T 引擎模块加载 | 64 位引擎加载 `client` / `server` | ⚠️ 仅限自构建 | 只能加载 HLND2T 自构建的 64 位 `client` / `server` |
 | 联机互通（原版客户端 → HLND2T 服务端） | Steam 原版 GoldSrc 10210 客户端 → HLND2T 服务端 | ✅ OK | 无论 32 位还是 64 位服务端均支持 |
 | 联机互通（原版客户端 → HLND2T 服务端） | Steam 原版 GoldSrc 8684 客户端 → HLND2T 服务端 | ✅ OK | 无论 32 位还是 64 位服务端均支持 |
 | 联机互通（原版客户端 → HLND2T 服务端） | Steam 原版 Sven Co-op 5.26 客户端 → HLND2T 服务端 | ✅ OK | 无论 32 位还是 64 位服务端均支持 |

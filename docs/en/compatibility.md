@@ -18,7 +18,6 @@
 | 32-bit HLND2T engine loading vanilla Steam 10210 server (`server.dll` / `server.so`) | Day of Defeat | ✅ OK | — |
 | 32-bit HLND2T engine loading vanilla Steam 10210 server (`server.dll` / `server.so`) | Sven Co-op | ✅ OK | — |
 | 32-bit HLND2T engine loading vanilla Steam 10210 server (`server.dll` / `server.so`) | Other mods | ❓ Unknown | Compatibility unknown, though all should work in theory |
-| 64-bit HLND2T engine module loading | 64-bit engine loading `client` / `server` | ⚠️ Self-built only | Can only load 64-bit `client` / `server` binaries built by HLND2T |
 | Multiplayer (Vanilla Client → HLND2T Server) | Vanilla Steam GoldSrc 10210 client → HLND2T server | ✅ OK | Supported on both 32-bit and 64-bit servers |
 | Multiplayer (Vanilla Client → HLND2T Server) | Vanilla Steam GoldSrc 8684 client → HLND2T server | ✅ OK | Supported on both 32-bit and 64-bit servers |
 | Multiplayer (Vanilla Client → HLND2T Server) | Vanilla Steam Sven Co-op 5.26 client → HLND2T server | ✅ OK | Supported on both 32-bit and 64-bit servers |
