@@ -52,3 +52,11 @@
 | OpenGL (`-gl`) | ✅ OK | ❌ Unsupported | ✅ OK | ❌ Unsupported | ❌ Unsupported | Inplace only (presents via GLX/X11 on Linux); rejected during IPC server handshake |
 | WebGPU (`-webgpu`) | ⚠️ Experimental | ❌ Unsupported | ❌ Unsupported | ❌ Unsupported | ❌ Unsupported | Built on Windows Inplace with basic shader validation only; not covered by full gameplay or image regression testing; unsupported on Linux and IPC |
 | Dummy (`--graphics-backend dummy`) | ✅ OK | ❌ Unsupported | ✅ OK | ✅ OK | ❌ Unsupported | Null backend that renders nothing and ignores graphics API options; IPC Dummy is only for windowless protocol tests |
+
+## Rendering Pipeline Compatibility Matrix
+
+| Render Pipeline | D3D11 | D3D12 | Vulkan | OpenGL | Notes |
+| ---- | ---- | ---- | ---- | ---- | ---- |
+| `r_pipeline 0` (Legacy) | ✅ OK | ✅ OK | ✅ OK | ✅ OK | — |
+| `r_pipeline 1` (Forward+) | ✅ OK | ✅ OK | ✅ OK | ✅ OK | — |
+| `r_pipeline 2` (RTXPT Path Tracing) | ❌ Unsupported | ✅ OK | ✅ OK | ❌ Unsupported | Only D3D12 and Vulkan are supported |

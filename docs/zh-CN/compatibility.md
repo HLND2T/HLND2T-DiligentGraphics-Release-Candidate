@@ -52,3 +52,11 @@
 | OpenGL (`-gl`) | ✅ OK | ❌ 不支持 | ✅ OK | ❌ 不支持 | ❌ 不支持 | 仅支持 Inplace（Linux 通过 GLX/X11 呈现）；IPC 服务端握手直接拒绝 OpenGL |
 | WebGPU (`-webgpu`) | ⚠️ 实验性保留 | ❌ 不支持 | ❌ 不支持 | ❌ 不支持 | ❌ 不支持 | 仅 Windows Inplace 保留构建与基础着色器测试，未做完整游戏运行与图像回归验证；Linux 与 IPC 均不支持 |
 | Dummy (`--graphics-backend dummy`) | ✅ OK | ❌ 不支持 | ✅ OK | ✅ OK | ❌ 不支持 | 空渲染后端，不渲染画面并忽略图形 API 参数；IPC 仅用于无窗口协议测试 |
+
+## 渲染管线兼容性矩阵
+
+| 渲染管线 | D3D11 | D3D12 | Vulkan | OpenGL | 说明 |
+| ---- | ---- | ---- | ---- | ---- | ---- |
+| `r_pipeline 0` (Legacy) | ✅ OK | ✅ OK | ✅ OK | ✅ OK | — |
+| `r_pipeline 1` (Forward+) | ✅ OK | ✅ OK | ✅ OK | ✅ OK | — |
+| `r_pipeline 2` (RTXPT 路径追踪) | ❌ 不支持 | ✅ OK | ✅ OK | ❌ 不支持 | 仅支持 D3D12 与 Vulkan |
