@@ -30,7 +30,7 @@ HLND2T DiligentGraphics 是一个以 DiligentEngine 作为 RHI、同时兼容 Go
 
 ## 独有特性（对比原版 Half-Life 25 周年版）
 
-* **现代多图形后端与跨进程 Render IPC：** 基于 Diligent Engine 重构渲染层，支持 D3D12、D3D11、Vulkan、OpenGL 4.4（及 Windows Inplace 实验性 WebGPU），支持 MSAA（`r_msaa`），并支持通过 `-render-ipc` 驱动独立 64 位渲染进程（让 Windows/Linux 32 位客户端也能使用 64 位 Vulkan / D3D11 / D3D12 渲染）。
+* **现代多图形后端与跨进程 Render IPC：** 基于 Diligent Engine 重构渲染层，支持 D3D12、D3D11、Vulkan、OpenGL 4.4（及 Windows Inplace 实验性 WebGPU），并支持通过 `-render-ipc` 驱动独立 64 位渲染进程（让 Windows/Linux 32 位客户端也能使用 64 位 Vulkan / D3D11 / D3D12 渲染）。
 * **Forward+ 与实时路径追踪管线：** 在兼容原版 Legacy 管线（`r_pipeline 0`）的基础上，为转换后的 glTF/GLB 世界包提供 **Forward+（`r_pipeline 1`）** 与 **RTXPT 实时路径追踪（`r_pipeline 2`）**（支持 `r_pt_mode`：Reference / RealtimeRaw / RealtimeDenoised，集成 NRD 降噪）。
 * **现代游戏资产支持：** 支持使用 glTF 资产替代 BSP 和 MDL，支持 WEBP、DDS、PNG 图像替代传统 WAD 和 SPR 资产。
 * **超分辨率、光线重建与 HDR 后处理：** 内置 **DLSS / DirectSR / FSR 1 超分辨率（`r_sr`）**、DLAA（`r_sr_quality 0`）、**DLSS 光线重建（`r_rr`）**、手动与 GPU 自动曝光（`r_exposure`、`r_exposure_compensation`、`r_autoexposure`）、高斯泛光（`r_bloom`）以及 6 种 Tone Mapping 曲线（`r_tonemap`：Linear、Reinhard、ModifiedReinhard、HejlBurgessDawson、HableUncharted2、ACESFitted）。

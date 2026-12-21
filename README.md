@@ -30,7 +30,7 @@ Download: https://github.com/HLND2T/HLND2T-DiligentGraphics-Release-Candidate/re
 
 ## Key Features (vs. Vanilla Half-Life 25th Anniversary)
 
-* **Modern Multi-Backend RHI & Render IPC:** Powered by Diligent Engine (D3D12, D3D11, Vulkan, OpenGL 4.4, plus experimental WebGPU on Windows Inplace), supporting MSAA (`r_msaa`) and out-of-process 64-bit rendering via `-render-ipc` (allowing 32-bit clients on Windows and Linux to use 64-bit Vulkan / D3D11 / D3D12 renderers).
+* **Modern Multi-Backend RHI & Render IPC:** Powered by Diligent Engine (D3D12, D3D11, Vulkan, OpenGL 4.4, plus experimental WebGPU on Windows Inplace), supporting out-of-process 64-bit rendering via `-render-ipc` (allowing 32-bit clients on Windows and Linux to use 64-bit Vulkan / D3D11 / D3D12 renderers).
 * **Forward+ & Real-Time Path Tracing Pipelines:** Alongside the classic Legacy pipeline (`r_pipeline 0`), supports **Forward+ (`r_pipeline 1`)** and **RTXPT Path Tracing (`r_pipeline 2`)** (`r_pt_mode`: Reference / RealtimeRaw / RealtimeDenoised with NRD denoising) for converted glTF/GLB World Packages.
 * **Modern GameAssets Support:** Supports glTF assets as replacements for BSP and MDL, and WEBP, DDS, and PNG images as replacements for legacy WAD and SPR assets.
 * **Super Resolution, Ray Reconstruction & HDR Post-Processing:** Built-in **DLSS / DirectSR / FSR 1 (`r_sr`)**, DLAA (`r_sr_quality 0`), **DLSS Ray Reconstruction (`r_rr`)**, manual & GPU auto-exposure (`r_exposure`, `r_exposure_compensation`, `r_autoexposure`), Gaussian Bloom (`r_bloom`), and 6 Tone Mapping curves (`r_tonemap`: Linear, Reinhard, ModifiedReinhard, HejlBurgessDawson, HableUncharted2, ACESFitted).
