@@ -34,7 +34,7 @@ HLND2T DiligentGraphics 是一个以 DiligentEngine 作为 RHI、同时兼容 Go
 * **Forward+ 与实时路径追踪管线：** 在兼容原版 Legacy 管线（`r_pipeline 0`）的基础上，为转换后的 glTF/GLB 世界包提供 **Forward+（`r_pipeline 1`）** 与 **RTXPT 实时路径追踪（`r_pipeline 2`）**（支持 `r_pt_mode`：Reference / RealtimeRaw / RealtimeDenoised，集成 NRD 降噪）。
 * **现代游戏资产支持：** 支持使用 glTF 资产替代 BSP 和 MDL，支持 WEBP、DDS、PNG 图像替代传统 WAD 和 SPR 资产。
 * **超分辨率、光线重建与 HDR 后处理：** 内置 **DLSS / DirectSR / FSR 1 超分辨率（`r_sr`）**、DLAA（`r_sr_quality 0`）、**DLSS 光线重建（`r_rr`）**、手动与 GPU 自动曝光（`r_exposure`、`r_exposure_compensation`、`r_autoexposure`）、高斯泛光（`r_bloom`）以及 6 种 Tone Mapping 曲线（`r_tonemap`：Linear、Reinhard、ModifiedReinhard、HejlBurgessDawson、HableUncharted2、ACESFitted）。
-* **Studio 模型渲染增强与第一人称下肢：** 支持外部纹理（`r_studio_external_textures`）、卡通渲染 Cel-Shading（`r_studio_celshade`）、描边（`r_studio_outline`）、边缘光（`r_studio_rimlight_*`）、各向异性头发高光与投影（`r_studio_hair_*`）、第一人称下肢渲染（`r_drawlowerbody`）、模型延迟/异步加载、透明物体雾效（`r_fog_trans`）及 Sprite 插值（`r_sprite_lerping`）。
+* **Studio 模型渲染增强与第一人称下肢：** 支持外部纹理（`r_studio_external_textures`）、卡通渲染 Cel-Shading（`r_studio_celshade`）、描边（`r_studio_outline`）、边缘光（`r_studio_rimlight_*`）、各向异性头发高光与投影（`r_studio_hair_*`）、第一人称下肢渲染（`r_drawlowerbody`）、模型延迟/异步加载（`r_studio_lazy_load`、`r_studio_async_load`）、透明物体雾效（`r_fog_trans`）及 Sprite 插值（`r_sprite_lerping`）。
 * **原生 64 位：** 同时提供 Windows 与 Linux 的原生 32 位和 64 位构建，涵盖 Half-Life、Counter-Strike、Condition Zero 及 Sven Co-op 的原生 64 位游戏模块。
 * **Sven Co-op 5.26 兼容：** 支持通过 `-svencoop` / `-game svencoop` 切换 SvEngine 兼容模式，可直接加载官方 Sven Co-op 5.26 客户端/服务端模块并与官方服务器互通，完整支持季节活动目录挂载。
 * **免 Gamedata 插件系统与 RmlUi 现代 HUD：** 通过 `plugins.vdf` 与 `GoldSrcExt` 接口加载插件（无需脆弱的内存偏移配置），内置基于 RmlUi + FreeType 的 **`RmlUICore`** HTML/CSS 现代 HUD 插件，覆盖常规 HUD 与 Sven Co-op 专属界面模块。
