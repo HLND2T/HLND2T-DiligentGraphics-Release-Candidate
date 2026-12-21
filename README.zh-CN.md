@@ -1,6 +1,6 @@
 # HLND2T-DiligentGraphics
 
-HLND2T DiligentGraphics 是一个以 DiligentEngine 作为 RHI、同时兼容 GoldSrc 与 SvEngine 的项目。该项目使用现代渲染技术栈重新实现了经典引擎工作流，支持 D3D11、D3D12、OpenGL、Vulkan 和 WebGPU 等多种图形后端。
+HLND2T DiligentGraphics 是一个以 DiligentEngine 作为 RHI、同时兼容 GoldSrc 与 SvEngine 的项目。该项目使用现代渲染技术栈重新实现了经典引擎工作流，支持 D3D11、D3D12、OpenGL、Vulkan 等多种图形后端。
 
 [英文README](README.md)
 
