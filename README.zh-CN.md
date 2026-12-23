@@ -41,6 +41,7 @@ HLND2T DiligentGraphics 是一个以 DiligentEngine 作为 RHI、同时兼容 Go
 * **SDL3、输入法候选窗与 UTF-8 文本改善：** 底层升级至 SDL3（配合 `sdl2-compat` 兼容旧版 32 位 Mod），支持在 VGUI2 输入框内绘制中文/CJK 输入法组字串与候选词面板，并让 VGUI1 非 ASCII UTF-8 文本自动使用 VGUI2 字体渲染。
 * **资产安全校验与底层运行时升级：** 在引擎加载解析前对 BSP、Studio MDL/IDSQ 与 BMP 执行完整性校验（`UtilAssetsIntegrity`）以防止畸形资产引发崩溃；集成 `mimalloc` 内存分配器、`libcurl` HTTP FastDL 与 Steamworks 1.65（支持 `-nosteam` 离线运行）。
 * **SteamNetworkingSockets 传输：** 为启用 Steam 的专服与 listen server 提供可选的 SteamNetworkingSockets 传输，通过独立的 `sv_sns_port` 端口启用（默认关闭），在 SNS 不可用或版本不兼容时自动回退 UDP；支持可靠/非可靠游戏通道、游戏与文件分 Lane 传输（BZip2/Zstd 压缩）以及 Protobuf 游戏消息。
+* **Tick/Frame 分离架构：** 使用 `sys_tickrate` 控制 tickrate、使用 `fps_max` 控制 framerate，互不影响；即使帧率远超 tickrate，物理推进与操作手感也能保持与 100 FPS 一致。
 * **引擎加固：** 修复了许多原版代码中的 exploit、内存安全问题及内存泄漏。
 
 ## 安装指南
