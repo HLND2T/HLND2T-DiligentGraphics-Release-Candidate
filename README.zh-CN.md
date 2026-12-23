@@ -42,6 +42,7 @@ HLND2T DiligentGraphics 是一个以 DiligentEngine 作为 RHI、同时兼容 Go
 * **资产安全校验与底层运行时升级：** 在引擎加载解析前对 BSP、Studio MDL/IDSQ 与 BMP 执行完整性校验（`UtilAssetsIntegrity`）以防止畸形资产引发崩溃；集成 `mimalloc` 内存分配器、`libcurl` HTTP FastDL 与 Steamworks 1.65（支持 `-nosteam` 离线运行）。
 * **SteamNetworkingSockets 传输：** 为启用 Steam 的专服与 listen server 提供可选的 SteamNetworkingSockets 传输，通过独立的 `sv_sns_port` 端口启用（默认关闭），在 SNS 不可用或版本不兼容时自动回退 UDP；支持可靠/非可靠游戏通道、游戏与文件分 Lane 传输（BZip2/Zstd 压缩）以及 Protobuf 游戏消息。
 * **Tick/Frame 分离架构：** 使用 `sys_tickrate` 控制 tickrate、使用 `fps_max` 控制 framerate，互不影响；即使帧率远超 tickrate，物理推进与操作手感也能保持与 100 FPS 一致。高 FPS 下移动不再出现粘滞感，在 surf 地图中也不再卡脚。
+* **NetChan 异步压缩/解压支持：** 通过 bzip2 压缩、解压游戏资源的任务都在工作线程上完成，不再会有玩家走 UDP 通道下载文件导致整个服务器突然卡顿的情况出现。
 * **类 L4D2 Addonlist 与 VPK 支持：** 支持 VPK v1/v2 压缩包（单文件与多分卷）；按 `<gamedir>/addons` 下 `addonlist.txt` 启用的顺序优先挂载，可用 `-noaddons` 关闭，提供类似 L4D2 的插件包列表管理。
 * **引擎加固：** 修复了许多原版代码中的 exploit、内存安全问题及内存泄漏。
 
