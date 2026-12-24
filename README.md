@@ -54,6 +54,8 @@ See [Installation Guide](docs/en/installation.md).
 
 See [Compatibility](docs/en/compatibility.md).
 
+See [Vanilla GoldSrc Bug Fixes](docs/en/vanilla-bugfixes.md).
+
 ## Screenshots
 
 ![](/img/1.png)
