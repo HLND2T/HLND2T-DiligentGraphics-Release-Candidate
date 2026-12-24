@@ -54,6 +54,8 @@ HLND2T DiligentGraphics 是一个以 DiligentEngine 作为 RHI、同时兼容 Go
 
 请参阅 [兼容性说明](docs/zh-CN/compatibility.md)。
 
+## 原版 Bug 修复
+
 请参阅 [原版 GoldSrc Bug 修复记录](docs/zh-CN/vanilla-bugfixes.md)。
 
 ## 截图
