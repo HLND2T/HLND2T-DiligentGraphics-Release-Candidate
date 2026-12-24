@@ -37,10 +37,10 @@ This document records each bug in vanilla GoldSrc that HLND2T has fixed.
 - In vanilla GoldSrc, `CL_AddStateToEntlist` writes `pe->player` only when the entity is a player and never clears it otherwise. Players are appended after entities by `CL_SetSolidPlayers`, so when the next frame has more entities, doors and platforms that land in those slots still have `player` set; `PM_CheckStuck` treats a stuck player as stuck inside another player, and trace callbacks filtering by `player` pass through them.
 - Fix: non-player slots clear the `player` flag, matching the server.
 
-### Several out-of-bounds entity/model index reads and writes, and bad entity indices terminating the client
+### Client entity and model components have out-of-bounds reads and writes
 
-- In vanilla GoldSrc, `CL_GetModelByIndex` only checks the upper bound, so a negative index reads memory before `cl.model_precache`; `CL_Parse_SetView` writes the `svc_setview` entity index straight into `cl.viewentity`, and a negative or oversized index makes every frame read outside the entity table; `R_GetBeamAttachmentEntity` indexes `cl_entities` directly with the `& 0xFFF` index; decals, `TE_FIZZ`, `SND_MoveMouth`, `GetEntityIllum`, `R_GetAttachmentPoint`, and sounds emitted by client DLL events all lack bounds checks; decals and `TE_FIZZ` even call `Sys_Error` on an out-of-range entity index, so a single temporary-entity message from the server can terminate the client.
-- Fix: model, entity, and attachment indices are range-checked consistently, returning null/default or skipping the effect on out-of-range input; out-of-range decal / `TE_FIZZ` entity indices are reported and skipped instead of terminating the client; related network messages are checked only after all fields are read so skipping cannot desync the message stream.
+- Vanilla GoldSrc's client entity, model, and temporary-entity index handling lacks bounds checks, so malformed indices can cause out-of-bounds reads and writes or terminate the client.
+- Fix: model, entity, and attachment indices are range-checked consistently, returning null/default or skipping the effect on out-of-range input; related network messages are checked only after all fields are read so skipping cannot desync the message stream.
 
 ### Custom spray `custom.hpk` is repeatedly copied in full, and resource registration leaks and notifies twice
 
@@ -62,14 +62,14 @@ This document records each bug in vanilla GoldSrc that HLND2T has fixed.
 - Vanilla GoldSrc's `CL_ParseEvent` clears `delay` only once outside the loop, so an event with the delay bit 0 inherits the previous event's delay in the same message. The server protocol defines delay bit 0 as no delay, so a non-delayed event after a delayed one is wrongly postponed.
 - Fix: a zero delay bit resets the delay to 0, matching the server encoding and also applying when connecting to vanilla servers. (Event argument `newargs` are also cleared only outside the loop, so an event with all-zero arguments inherits the previous event's arguments; that issue remains unchanged.)
 
-### Lookup of a missing name in full model/event precache tables reads out of bounds
+### Model and event precache components have out-of-bounds reads and writes
 
-- Vanilla GoldSrc's `hudPrecacheEvent` and `CL_LoadModel` stop searching only on an empty slot. The server can write indices up to `MAX_MODELS - 1` / `MAX_EVENT_SCRIPTS - 1`, and the client keeps no terminator slot, so looking up a missing name in a full table reads past into following members of `client_state_t`: `model_precache[MAX_MODELS]` is actually `model_precache_count`, which crashes when dereferenced as a pointer; `event_precache[MAX_EVENT_SCRIPTS]` lies in `model_precache`, which may return a wrong index or crash.
+- Vanilla GoldSrc's model and event precache lookups can read or write out of bounds when a table is full, causing crashes or wrong results.
 - Fix: both lookup loops bound by the table capacity and stop early on an empty slot.
 
-### `va`'s 16 result slots have the wrong stride, so consecutive formatting results overwrite each other
+### `va` component has data corruption and out-of-bounds writes
 
-- Vanilla GoldSrc's `va` rotates 16 pointers in a 16384-byte array with a stride of 16 bytes instead of 1024 bytes per result, formatting up to 1024 bytes each time, so results longer than 16 bytes are overwritten by the next call; the non-Windows `vsprintf` also writes unbounded.
+- Vanilla GoldSrc's `va` result-slot layout is wrong, so consecutive calls overwrite each other, and non-Windows platforms also write out of bounds.
 - Fix: 16 independent 1024-byte slots keep 16 consecutive call results intact; all platforms use bounded formatting and append a terminator when truncated.
 
 ### `COM_NormalizeAngles` leaves angles beyond one turn outside ±180 after normalizing
@@ -77,25 +77,25 @@ This document records each bug in vanilla GoldSrc that HLND2T has fixed.
 - Vanilla GoldSrc's `COM_NormalizeAngles` first does `fmod(angle, 360)` and then subtracts or adds 360 according to the original sign, so 721 becomes -359 and 360 becomes -360, still outside ±180. The function normalizes usercmd view angles uploaded by the client, entity angles, event arguments, and demo playback view angles.
 - Fix: `fmod` first, then add or subtract 360 based on the `fmod` result, so the result is always in [-180, 180].
 
-### Multiple message bit-stream defects: lost bit-coord fraction, wrong cross-word writes, bit-angle overflow, corrupted read filling the buffer
+### Message bit-stream component has data corruption and out-of-bounds reads and writes
 
-- Vanilla GoldSrc's message bit stream has several defects: `MSG_WriteBitCoord` rounds before multiplying by 8, so the fraction is always 0 and the 1/8 precision of sound origins is never written; `MSG_WriteBits` computes the shift for the spill into the next 32-bit word from the updated bit position, so high bits are wrong when the start bit is not on a byte boundary or the width is not a multiple of 8, disagreeing with the reader; `MSG_WriteBitAngle` computes `1 << 32` when `numbits >= 32` (undefined behavior) and does not `fmod` large angles to one turn before converting to int, overflowing; `MSG_ReadBitString` does not stop on a read error, `MSG_ReadBits` keeps returning 1, and it keeps writing the 8192-byte static buffer with no capacity check; `MSG_ReadAngle` returns a non-zero value instead of 0 on a read error.
-- Fix: bit coordinates encode 1/8 precision; cross-word writes save the start bit before updating the position; bit angles with `numbits >= 32` error out, and wide angles are `fmod`-ed to one turn first; bit strings stop on read error and stop writing after filling the buffer while still consuming up to the terminator; read angles return 0 on a read error.
+- Vanilla GoldSrc's message bit stream writes bit coordinates, cross-word fields, and bit angles with data errors and undefined behavior, and reads bit strings and angles with out-of-bounds access.
+- Fix: correct bit-coordinate precision, cross-word write position, and bit-angle computation; add error handling and capacity limits to bit-string reads; return 0 on a read error for angles.
 
-### `SZ_Print` reads/writes `data[-1]` on an empty buffer and writes past the buffer on overflow
+### `SZ_Print` component has out-of-bounds reads and writes
 
-- Vanilla GoldSrc's `SZ_Print` reads `data[-1]` when `cursize` is 0 and starts writing from `data - 1` if that byte is 0; on overflow it still `memcpy`s unconditionally, writing past the end of the buffer when the text is longer than the whole buffer.
+- Vanilla GoldSrc's `SZ_Print` reads and writes out of bounds on an empty buffer or on overflow.
 - Fix: an empty buffer is treated as a new string, and nothing is copied on overflow.
 
-### Stack buffer overflows in file path and base name handling
+### File path and base name handling component has buffer overflows
 
-- Vanilla GoldSrc's `COM_FileBase` / `COM_LoadFileLimit` use a fixed 32-byte base-name buffer, overflowing when a model path up to `MAX_QPATH` has a base name longer than 31 characters; `COM_ListMaps` / `COM_ParseDirectoryFromCmd` also copy long map names or directory arguments without bounds.
-- Fix: base names and directory arguments copy bounded by the destination capacity with a terminator, and `loadname` is enlarged to `MAX_OSPATH`; overly long map names print `Map name too long` and are skipped.
+- Vanilla GoldSrc's file path, base name, and directory argument handling lack length checks and can overflow buffers.
+- Fix: copy bounded by the destination capacity with a terminator, rejecting or skipping overly long names.
 
-### TGA, BMP and other asset format parsers lack bounds checks
+### TGA and BMP asset parser components have buffer overflows, out-of-bounds reads and writes, and data corruption
 
-- Vanilla GoldSrc's `LoadTGA` / `LoadBMP8` / `VGui_LoadBMP` lack checks on malformed files: TGA RLE packet headers and pixels can read past the input, the comment length is not validated, and `width × height × 4` computed in `int` overflows and bypasses the capacity check; BMP `bfSize` is not validated, `biClrUsed > 256` overflows the palette on the stack, and the 4-byte-aligned row width times height can exceed the pixel data; VGUI's row-width alignment `(pitch + 4) % 4` is wrong for widths 1 and 3, and the pixel start is fixed after a 256-entry palette.
-- Fix: parse by the actual fields and validate all lengths, dimensions, overflow, and palette ranges, rejecting malformed files and freeing allocated buffers; VGUI BMP locates pixels by `bfOffBits` and aligns rows to 4 bytes.
+- Vanilla GoldSrc's TGA, BMP, and VGUI BMP parsing lacks bounds checks on malformed files, causing buffer overflows, out-of-bounds reads and writes, and data corruption.
+- Fix: parse by the actual fields and validate all lengths, dimensions, and palette ranges, rejecting malformed files and freeing allocated buffers; VGUI BMP locates pixels by the actual offset and aligns rows to 4 bytes.
 
 ### More than 1000 entries in `titles.txt` crashes the client
 
@@ -109,7 +109,7 @@ This document records each bug in vanilla GoldSrc that HLND2T has fixed.
 
 ### `logaddress_add` crashes when adding a second address, and `logaddress_del` loses all log addresses when deleting the head
 
-- Vanilla GoldSrc's log-address list has defects: `logaddress_add`'s deduplication loop reaches `NULL` before writing `list->next`, crashing as soon as a second distinct address is added, and does not compare the tail node so a duplicate address is logged twice; `logaddress_del` sets `firstLog` to null when deleting the head, losing and leaking all remaining addresses; a successful `logaddress_del` still prints `Couldn't find address in list`.
+- Vanilla GoldSrc's log-address list has defects: `logaddress_add` crashes when adding a second distinct address and does not compare the tail node so a duplicate address is logged twice; `logaddress_del` loses and leaks all remaining addresses when deleting the head; a successful `logaddress_del` still prints `Couldn't find address in list`.
 - Fix: traverse and compare every node, keep the remaining nodes when deleting the head, and do not print the error after a successful deletion.
 
 ### Voice data is written without reserving space, and overflow drops all unreliable messages for that client in the frame
@@ -122,15 +122,15 @@ This document records each bug in vanilla GoldSrc that HLND2T has fixed.
 - Vanilla GoldSrc's `SV_SendServerinfo` truncates a mapcycle over 8191 characters to 8191 characters, while the client's `MSG_ReadString` returns after reading 8191 characters without reading the terminating 0, so the client treats the trailing 0 as message type `svc_bad` and disconnects.
 - Fix: truncate to 8190 characters so the terminator falls within the read limit.
 
-### NetChannel fragment reassembly: out-of-order list insertion bug, out-of-bounds reads, and double free
+### NetChannel fragment reassembly component has out-of-bounds reads and writes, UAF, and data corruption
 
-- Vanilla GoldSrc's NetChannel fragment handling has several memory errors: after a fragment overflow, the overflowed buffer stays on the receive list with `cursize` already set above 1400, so completing the stream reads past the allocated block; after a normal fragment assembly failure it still checks the `BZ2` header and decompresses with `cursize - 4`; when a file fails to open it calls `Netchan_FlushIncoming` again on fragments already freed in the copy loop, double-freeing; `Netchan_AddBufferToList` inserts a new buffer before `n` with `pbuf->next = n->next` (losing `n`) and never compares against the head, so out-of-order fragments are lost, leaked, or misordered.
-- Fix: drop the stream immediately after overflow; decompress only on successful assembly; on file open failure clear only the list pointers and ready flag; insert fragments ordered by index (including before the head); check capacity before assembly so `net_message` overflow cannot terminate the process.
+- Vanilla GoldSrc's NetChannel fragment reassembly has out-of-bounds reads and writes, UAF, and data corruption, and out-of-order fragments may be lost, leaked, or misordered.
+- Fix: drop the stream after overflow, insert fragments ordered by index, decompress only on successful assembly, clean up resources properly on file open failure, and check capacity before assembly.
 
-### `.ztmp` file fragment transmission size confused with original size; failed decompression writes corrupted files
+### File fragment download component has data corruption and crashes
 
-- Vanilla GoldSrc changes `filesize` to the compressed size and announces it when a `.ztmp` cache is hit, so receivers (including official clients) allocate the decompression buffer from it and fail to decompress; newly compressed files also announce the compressed size; the receiver does not check whether the decompression buffer was allocated and ignores the `BZ2_bzBuffToBuffDecompress` return value, writing half-decompressed plus uninitialized memory to the download directory on failure, and crashing by decompressing to a null pointer when the announced size cannot be allocated.
-- Fix: transmission length and original size are tracked separately and the original size is always announced; the receiver checks allocation and decompression results, prints an error, frees buffers, and writes nothing on failure.
+- Vanilla GoldSrc's `.ztmp` file fragments mishandle transmission length, original size, and decompression results, possibly writing corrupted files or crashing on failure.
+- Fix: track transmission length and original size separately, check allocation and decompression results, and free buffers and write nothing on failure.
 
 ### Small files compute the first fragment length wrong; compressed copies and empty mapcycle leak
 
@@ -147,40 +147,40 @@ This document records each bug in vanilla GoldSrc that HLND2T has fixed.
 - Vanilla GoldSrc's `ValidStuffText` treats only space, `;`, and newline as command boundaries, checks only the first match for each forbidden command, and matches with a literal trailing space, so `echo hi;\tquit`, `echo hi;"quit"`, `echo hi;alias x quit`, etc. can run restricted commands; `S2C_REDIRECT` and `CL_Retry_f` also do not check for `;` or newlines when concatenating the server name into `connect` / `listen`, so a server name can inject extra commands.
 - Fix: check command boundaries, quotes, and matches at any position using the actual command buffer splitting and tokenizing rules; disconnect or refuse `retry` when a server name contains a separator.
 
-### `pfnServerExecute` executes map-change/shutdown commands synchronously, leaving freed entities in use
+### Server command execution component has UAF
 
-- Vanilla GoldSrc's `PF_localexec_I` executes the whole command buffer directly; the game DLL continues using server entities after calling it and the engine still holds edicts after returning, so synchronously executing `changelevel`, `disconnect`, etc. returns `sv.edicts` or swaps in new map entities, causing later access to freed or wrong entities.
-- Fix: stop at map-change or shutdown commands, leaving them and later commands for the frame-start command buffer execution, like other deferred commands.
+- Vanilla GoldSrc's `pfnServerExecute` runs map-change/shutdown commands synchronously while called from the game DLL, so later code can access freed or wrong entities.
+- Fix: stop at map-change or shutdown commands, leaving them and later commands for the frame-start command buffer execution.
 
-### `PF_setview_I` writes to an uninitialized sizebuf before the client is ready, crashing
+### Server view setup component has data corruption and crashes
 
-- Vanilla GoldSrc's `PF_setview_I` unconditionally writes `svc_setview` to `client->netchan.message` after setting the view entity. When loading a save the server activates and runs one frame of physics before connecting the client, so the channel is not yet initialized in that frame; Sven Co-op's camera entity calling `SET_VIEW` on every think triggers `SZ_GetSpace: Tried to write to an uninitialized sizebuf_t` and crashes.
-- Fix: still record the view entity, but skip writing while the client is neither `active` nor `spawned`.
+- Vanilla GoldSrc's `PF_setview_I` writes to the message buffer while the client channel is not initialized, causing data corruption and crashes.
+- Fix: still record the view entity, but skip writing while the client is not ready.
 
 ### Network user-message dispatch shares a static buffer, so inner messages overwrite outer data on hook re-entry
 
 - Vanilla GoldSrc's `DispatchUserMsg` reads each network user message into one function-static `buffer` before handing it to the client DLL handler. User messages are dispatched through the GoldSrcExt hook chain; when a hook dispatches another message before calling the original, the inner message's reads overwrite the outer message's bytes, so the outer handler receives the wrong name, length, and content.
 - Fix: each dispatch uses its own local buffer.
 
-### Duplicate cvar registration by client DLLs leaks; rejected cvars keep DLL literals and crash in `Z_Free`
+### cvar registration component has data corruption and crashes
 
-- Vanilla GoldSrc's `hudRegisterVariable` always allocates a new cvar struct; when a cvar with the same name exists, the client gets an unregistered copy and the struct leaks. `Cvar_RegisterVariable` rejects a name that already exists or matches a command without copying `string` into the zone; game DLL cvars hold DLL string literals in `string`, and a later `Cvar_DirectSet` calling `Z_Free` on it crashes with `Z_Free: freed a pointer without ZONEID`.
-- Fix: duplicate registration returns the already registered cvar; rejected cvars still get a zone copy first.
+- Vanilla GoldSrc's `hudRegisterVariable` and `Cvar_RegisterVariable` leak memory or corrupt memory on duplicate or rejected registrations, which can crash.
+- Fix: duplicate registration returns the already registered cvar; rejected cvars still get a safe copy first.
 
-### `R_StudioProcessGait` indexes `seqdesc` with an out-of-range gait sequence
+### Studio component has out-of-bounds reads and writes
 
-- Vanilla GoldSrc's `R_StudioProcessGait` indexes `seqdesc` directly with `pplayer->gaitsequence` without an upper-bound check. When a client model has fewer sequences than the gait sequence number sent by the server (e.g. a custom player model), it reads `fps` / `linearmovement` / `numframes` out of bounds, and the computed `gaitframe` accumulates across frames.
-- Fix: set a gait sequence beyond the sequence count to 0 before reading `seqdesc`, matching the client's `StudioProcessGait`.
+- Vanilla GoldSrc's `R_StudioProcessGait` uses an out-of-range index to read sequence descriptions.
+- Fix: set a gait sequence beyond the sequence count to 0 before reading.
 
 ### Player color remapping supports only 11 skin slots and loses masked transparency after remapping
 
 - Vanilla GoldSrc's `MAX_REMAP_SKINS` is 11, so remapped textures from index 11 onward share the `skin_t` slot of texture 0, and the cache compares only model and colors, not texture index, binding those textures to the remapped result of texture 0; remapped textures are loaded without the masked flag, so a remappable texture with `STUDIO_NF_MASKED` loses transparency after remapping.
 - Fix: support `MAX_SKINS` (32) independent remap slots and fall back to the original texture out of range; choose the alpha texture by `STUDIO_NF_MASKED` when remapping.
 
-### `-ad` replacement textures of mismatched size are used as-is, reading out of bounds
+### Replacement texture component has out-of-bounds reads and writes
 
-- Vanilla GoldSrc's `Mod_AdSwap` does not check the dimensions of `img` in `ad_wad`, returning its pixels and palette directly, and `Mod_LoadTextures` uploads using the width and height of the BSP `DEFAULT` texture, reading out of bounds when sizes differ.
-- Fix: replace only when `img` and `DEFAULT` have the same width and height; otherwise report and keep the original texture. Cached images and WAD directories are likewise integrity-checked.
+- Vanilla GoldSrc's `-ad` replacement textures of mismatched size are used at the original texture size, causing out-of-bounds reads and writes.
+- Fix: replace only when sizes match; otherwise report and keep the original texture. Cached images and WAD directories are likewise integrity-checked.
 
 ### VGUI cursor position is converted in the wrong direction in fullscreen; `BaseUI.Paint` passes desktop coordinates in windowed mode
 
@@ -192,10 +192,10 @@ This document records each bug in vanilla GoldSrc that HLND2T has fixed.
 - Vanilla GoldSrc's `EngineSurface::pushMakeCurrent` only saves the global scissor and does not flush the parent's unflushed text before push; `popMakeCurrent` unconditionally disables scissor, so after returning from a nested panel the parent loses its clip and the parent's text is submitted with the child's translation and clip.
 - Fix: maintain a state stack; push flushes the parent text before saving translation and scissor, and pop restores the parent state.
 
-### VGUI font cache out-of-bounds, new pages not cleared, underline width, and custom font registration defects
+### VGUI font component has out-of-bounds reads and writes and data corruption
 
-- Vanilla GoldSrc's `CFontTextureCache` indexes the current page with -1 when the character height is ≥128; a new page clears only a pointer-sized amount instead of whole page bytes; the cached underline glyph width disagrees with the drawn width; `AddCustomFontFile` registers by relative path on Windows and cannot unregister on shutdown, and does not actually register fonts on Linux; `VGUI2_DrawStringReverseClient` reads out of bounds before the string for empty or single-character strings; the color written by `VGUI2_Draw_CharacterAdd` leaks to later draw calls that do not reset the color.
-- Fix: page types and height limits match the SDK; new pages are cleared in full before upload; underline fonts cache by the actual width; custom fonts register by local path and unregister properly; fix the out-of-bounds read and color state.
+- Vanilla GoldSrc's VGUI font cache, string drawing, and custom font registration have out-of-bounds reads and writes and data corruption, and some fonts fail to display or unregister correctly.
+- Fix: align page types and height limits, clear new pages in full before upload, fix width calculation, out-of-bounds reads, and font registration order.
 
 ### VGUI input maps right Shift to left Shift, and keypad Enter never confirms dialogs
 
@@ -206,3 +206,88 @@ This document records each bug in vanilla GoldSrc that HLND2T has fixed.
 
 - Vanilla GoldSrc's pre-startup console buffer appends `\0` after every message, so startup replay prints only the first; `CBaseUI::Initialize` uses the fixed relative path `cl_dlls\GameUI.dll` / `cl_dlls/gameui.so`, so a mod-local GameUI cannot take priority; both branches of `VGuiWrap_SetVisible` set the root panel visible.
 - Fix: pre-startup messages append a single terminator and replay in full; GameUI is resolved through `COM_ExpandFilename` on the search path so the mod-local copy takes priority; root panel visibility is set by `state != 0`.
+
+### Server moving-entity list component has a buffer overflow
+
+- Vanilla GoldSrc's `SV_AddLinksToPM_` lacks a capacity check before writing the entity list, causing a buffer overflow.
+- Fix: check capacity before writing, skip the entry on overflow, and keep other lists updated normally.
+
+### Demo management commands have out-of-bounds reads and writes and data corruption
+
+- Vanilla GoldSrc's demo management commands have defects: `removedemo`'s file name suffix check is wrong so segment removal always fails; `swapdemo` does not check the second segment index, which can corrupt the startup segment or read/write out of bounds; `setdemoinfo` does not check the segment index upper bound, which can read/write out of bounds.
+- Fix: fix the suffix check and validate all segment index bounds, rejecting execution on out-of-range or invalid arguments.
+
+### Client prediction error smoothing component has a data error
+
+- Vanilla GoldSrc's `CL_CheckPredictionError` writes the server position into the slot indexed by packet number instead of the acknowledged command slot, repeatedly triggering error smoothing and corrupting unrelated command slots when the server sends packets faster than commands.
+- Fix: write back to the acknowledged command slot that was just compared, avoiding repeated errors and slot pollution.
+
+### First clientdata sends back all-zero prediction data
+
+- Vanilla GoldSrc's `last_command_ack` static variable is not initialized to -1, so the first clientdata of the first connection in a process also sends prediction data back, pouring the zero values (view angles, velocity, ammo, etc.) from prediction slots into this frame's clientdata.
+- Fix: skip prediction data transfer on the first clientdata.
+
+### Studio collision cache component has data corruption
+
+- Vanilla GoldSrc's Studio hull cache shares a pool across entries and clears all entries on overflow, and its cache key omits the shield-skip flag and game-DLL entity state, so it can return wrong collision results.
+- Fix: each cache entry keeps its own collision data, the missing state is included in the cache key, and the cache is bypassed when the state cannot be determined.
+
+### Studio bounding box component has out-of-bounds reads and writes, double free, and computation errors
+
+- Vanilla GoldSrc's Studio bounding box calculation has vertex counting errors, misses negative half-range points, double-frees the buffer when the file header is invalid, and reads sequence-group animation data out of bounds.
+- Fix: fix vertex counting and negative half-range points, release the buffer only once on a unified cleanup path, and read animation data from the validated sequence-group file.
+
+### Missing Sven Co-op external sequence group crashes
+
+- Vanilla Sven Co-op reads animation data from a null pointer when both external sequence-group paths have no file, causing a crash.
+- Fix: return an all-zero still animation table when both paths are missing, leaving the model in a still pose.
+
+### `COM_Parse` and `COM_ParseLine` components have out-of-bounds reads and writes and data corruption
+
+- Vanilla GoldSrc's command parsing functions have out-of-bounds reads and writes on unclosed quotes, overly long tokens, and empty lines, and misclassify high bytes as line endings, splitting commands.
+- Fix: stop at the terminator on an unclosed quote, limit token length, read unsigned bytes, and handle empty data correctly.
+
+### KeyValues parser component has out-of-bounds reads and writes and data corruption
+
+- Vanilla GoldSrc's KeyValues parser has data corruption and out-of-bounds reads and writes when overwriting existing values, handling braces inside quotes, and reading comments/strings.
+- Fix: free the old value correctly on overwrite, distinguish quoted braces, and fix the read cursor and high-byte handling.
+
+### Savegame component has out-of-bounds reads and writes and data corruption
+
+- Vanilla GoldSrc's savegame read/write lacks validation, causing out-of-bounds reads and writes and data corruption with malformed or corrupted save files, and failed restores may still wrongly activate the server.
+- Fix: validate negative values, size overflows, token table and entity table ranges, and clear level memory and end loading when a restore fails.
+
+### Demo playback component logic defect
+
+- Vanilla GoldSrc still executes `reconnect` and `retry` during demo playback, reopening the loading screen or reconnecting to the server it was recorded from.
+- Fix: ignore `reconnect` and `retry` during playback.
+
+### System clock component monotonicity defect
+
+- Vanilla GoldSrc uses a non-monotonic clock on POSIX, so system time adjustments make the game clock jump.
+- Fix: read system time from a monotonic clock.
+
+### Host time handling component has data corruption and logic errors
+
+- Vanilla GoldSrc's `Host_FilterTime` does not validate non-finite or negative time arguments, which can corrupt the global time base; fixed frame time is also not limited by the maximum frame time and does not sync the old time, causing a time spike when switching back to normal mode.
+- Fix: check time arguments for finite positive values, and apply the maximum frame time limit and old-time sync to fixed frames as well.
+
+### Keys are not released when the window loses focus
+
+- Vanilla GoldSrc only disables the mouse when the window loses focus and does not release held keys, so the player keeps moving after switching to the background until focus returns.
+- Fix: clear input state and release all keys when focus is lost.
+
+### MP3 fade component defect
+
+- Vanilla GoldSrc's MP3 fade resets the deadline and jumps back to full volume on repeated requests, and modifies device volume per frame using the main-thread clock; `mp3 stop` cuts playback immediately.
+- Fix: fade advances by output frames, repeated requests do not reset it, and the stop command fades out.
+
+### `CM_CalcPAS` component has out-of-bounds reads and writes
+
+- Vanilla GoldSrc's `CM_CalcPAS` statistics loop reads out of bounds for certain leaf counts.
+- Fix: iterate only over valid leaf bits.
+
+### GameUI dialog component behavior defects
+
+- Vanilla GoldSrc's GameUI has several behavior defects: changing settings on multiple pages queues multiple restart requests that run nested; the property dialog widens only to one side and becomes off-center; the Tooltip window can be covered by later dialogs and measures wrong on first hover; the Advanced page wrongly enables Apply as soon as it opens.
+- Fix: merge restart requests and defer them until after all pages apply, widen the property dialog symmetrically within the work area, bring the Tooltip to front and re-layout on each show, and fix the Advanced page modification notification.
