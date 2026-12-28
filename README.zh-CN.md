@@ -40,7 +40,7 @@ HLND2T DiligentGraphics 是一个以 DiligentEngine 作为 RHI、同时兼容 Go
 * **免 Gamedata 插件系统与 RmlUi 现代 HUD：** 通过 `plugins.vdf` 与 `GoldSrcExt` 接口加载插件（无需脆弱的内存偏移配置），内置基于 RmlUi + FreeType 的 **`RmlUICore`** HTML/CSS 现代 HUD 插件，覆盖常规 HUD 与 Sven Co-op 专属界面模块。
 * **SDL3、输入法候选窗与 UTF-8 文本改善：** 底层升级至 SDL3（配合 `sdl2-compat` 兼容旧版 32 位 Mod），支持在 VGUI2 输入框内绘制中文/CJK 输入法组字串与候选词面板，并让 VGUI1 非 ASCII UTF-8 文本自动使用 VGUI2 字体渲染。
 * **资产安全校验与底层运行时升级：** 在引擎加载解析前对 BSP、Studio MDL/IDSQ 与 BMP 执行完整性校验（`UtilAssetsIntegrity`）以防止畸形资产引发崩溃；集成 `mimalloc` 内存分配器、`libcurl` HTTP FastDL 与 Steamworks 1.65（支持 `-nosteam` 离线运行）。
-* **SteamNetworkingSockets 传输：** 为启用 Steam 的专服与 listen server 提供可选的 SteamNetworkingSockets 传输，通过独立的 `sv_sns_port` 端口启用（默认关闭），在 SNS 不可用或版本不兼容时自动回退 UDP；支持可靠/非可靠游戏通道、游戏与文件分 Lane 传输（BZip2/Zstd 压缩）以及 Protobuf 游戏消息。
+* **SteamNetworkingSockets 传输：** 为启用 Steam 的专服与 listen server 提供可选的 SteamNetworkingSockets 传输，通过独立的 `sv_sns_port <port>` 端口启用（默认关闭，服务器的 `<port>` 端口不可被防火墙拦截 UDP 请求），在 SNS 不可用或版本不兼容时自动回退 UDP；支持可靠/非可靠游戏通道、游戏与文件分 Lane 传输（BZip2/Zstd 压缩）以及 Protobuf 游戏消息。可在客户端打开 `net_graph 1` 或 `net_graph 2` 以确认当前连接是否使用了 SNS。
 * **Tick/Frame 分离架构：** 使用 `sys_tickrate` 控制 tickrate、使用 `fps_max` 控制 framerate，互不影响；即使帧率远超 tickrate，物理推进与操作手感也能保持与 100 FPS 一致。高 FPS 下移动不再出现粘滞感，在 surf 地图中也不再卡脚。
 * **NetChan 异步压缩/解压支持：** 通过 bzip2 压缩、解压游戏资源的任务都在工作线程上完成，不再会有玩家走 UDP 通道下载文件导致整个服务器突然卡顿的情况出现。
 * **类 L4D2 Addonlist 与 VPK 支持：** 支持 VPK v1/v2 压缩包（单文件与多分卷）；按 `<gamedir>/addons` 下 `addonlist.txt` 启用的顺序优先挂载，可用 `-noaddons` 关闭，提供类似 L4D2 的插件包列表管理。
